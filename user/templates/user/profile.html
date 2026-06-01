@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}个人主页 - Qi System{% endblock %}
+
+{% block content %}
+<style>
+    /* 个人主页容器 */
+    .profile-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 30px;
+        background: rgba(15, 20, 41, 0.8);
+        border: 1px solid rgba(0, 200, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    /* 个人信息卡片 */
+    .profile-info {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    /* 头像 */
+    .profile-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 3px solid #00d4ff;
+        box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        margin-bottom: 20px;
+        object-fit: cover;
+    }
+
+    /* 用户名 */
+    .profile-info h2 {
+        font-size: 32px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+    }
+
+    /* 信息行 */
+    .profile-details {
+        margin: 0 auto;
+        max-width: 500px;
+        text-align: left;
+    }
+
+    .profile-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(0, 200, 255, 0.1);
+    }
+
+    .profile-row:last-child {
+        border-bottom: none;
+    }
+
+    .profile-label {
+        font-weight: 600;
+        color: #b0b0b0;
+    }
+
+    .profile-value {
+        color: #e0e0e0;
+        font-weight: 500;
+    }
+
+    /* 编辑按钮 */
+    .edit-profile-btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        color: white;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .edit-profile-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+</style>
+
+<div class="profile-container">
+    <div class="profile-info">
+        <h2>个人主页</h2>
+        {% if user.avatar %}
+            <img src="{{ user.avatar.url }}" alt="头像" class="profile-avatar">
+        {% else %}
+            <img src="/media/avatars/default.png" alt="默认头像" class="profile-avatar">
+        {% endif %}
+        <div class="profile-details">
+            <div class="profile-row">
+                <span class="profile-label">用户名</span>
+                <span class="profile-value">{{ user.username }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">邮箱</span>
+                <span class="profile-value">{{ user.email }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">手机号</span>
+                <span class="profile-value">{{ user.phone|default:"未填写" }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">简介</span>
+                <span class="profile-value">{{ user.bio|default:"未填写" }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">角色</span>
+                <span class="profile-value">{{ user.get_role_display }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">注册时间</span>
+                <span class="profile-value">{{ user.date_joined|date:"Y-m-d H:i:s" }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">最后登录</span>
+                <span class="profile-value">{{ user.last_login|date:"Y-m-d H:i:s" }}</span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">关注</span>
+                <span class="profile-value">
+                    <a href="{% url 'user:following_list' user.username %}" style="color: #00d4ff; text-decoration: none;">
+                        {{ user.following.count }} 人
+                    </a>
+                </span>
+            </div>
+            <div class="profile-row">
+                <span class="profile-label">粉丝</span>
+                <span class="profile-value">
+                    <a href="{% url 'user:followers_list' user.username %}" style="color: #00d4ff; text-decoration: none;">
+                        {{ user.followers.count }} 人
+                    </a>
+                </span>
+            </div>
+        </div>
+        <br>
+        {% if user == request.user %}
+            <a href="{% url 'user:profile_edit' %}" class="edit-profile-btn">编辑个人信息</a>
+        {% else %}
+            <form action="{% url 'user:follow_user' user.username %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                {% if is_following %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger">取消关注</button>
+                {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-success">关注</button>
+                {% endif %}
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

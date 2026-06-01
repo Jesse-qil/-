@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h1 class="h3 mb-4">{{ resource.title }}</h1>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h6 class="card-subtitle mb-2 text-muted">
+                        上传者：{{ resource.uploader.username }} | 
+                        上传时间：{{ resource.upload_time|date:"Y-m-d H:i" }} | 
+                        下载次数：{{ resource.download_count }} | 
+                        浏览量：{{ resource.views }} | 
+                        分类：{{ resource.get_category_display }}
+                    </h6>
+                    <p class="card-text mt-4">{{ resource.description }}</p>
+                    <div class="mt-4">
+                        <h5>所需积分</h5>
+                        <p class="text-danger fs-4">{{ resource.required_integral }} 积分</p>
+                    </div>
+                    <div class="mt-4">
+                        <h5>文件信息</h5>
+                        <p>文件类型：{{ resource.file_type }} | 文件大小：{{ resource.file_size|filesizeformat }}</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>标签</h5>
+                        {% for tag in resource.tags.all %}
+                            <span class="badge bg-primary me-1">{{ tag.name }}</span>
+                        {% empty %}
+                            <p>暂无标签</p>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <a href="{% url 'resource:resource_download' resource.id %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-download"></i> 立即下载
+                        </a>
+                        {% if resource.required_integral > user.integral %}
+                            <span class="text-danger ms-2">您当前积分：{{ user.integral }}，积分不足</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">用户积分</h5>
+                    <p class="card-text fs-3 text-primary">{{ user.integral }} 积分</p>
+                    <a href="#" class="btn btn-secondary">查看积分明细</a>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">相关资源</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for related_resource in related_resources %}
+                            <li class="list-group-item">
+                                <a href="{% url 'resource:resource_detail' related_resource.id %}">{{ related_resource.title }}</a>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item">暂无相关资源</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

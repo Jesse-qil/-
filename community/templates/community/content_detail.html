@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ content.title }} - Core System{% endblock %}
+
+{% block content %}
+<style>
+    .content-detail-container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 40px;
+        background: rgba(15, 20, 41, 0.8);
+        border: 1px solid rgba(0, 200, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    /* Badge styles */
+    .badge {
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 6px 12px;
+        margin: 0 4px 4px 0;
+    }
+
+    .badge.bg-primary {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        color: #fff;
+    }
+
+    .badge.bg-secondary {
+        background: rgba(50, 60, 90, 0.8);
+        color: #e0e0e0;
+    }
+
+    .badge.bg-warning {
+        background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+        color: #fff;
+    }
+
+    /* Content header */
+    .content-header {
+        margin-bottom: 20px;
+    }
+
+    /* Title */
+    h1.text-white {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #e0e0e0 !important;
+    }
+
+    /* Author info */
+    .author-info {
+        color: #aaa;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Stats */
+    .stats-info {
+        color: #aaa;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    /* Content body */
+    .content-body {
+        color: #e0e0e0;
+        line-height: 1.8;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+
+    /* Interaction buttons */
+    .interaction-buttons {
+        margin-bottom: 30px;
+    }
+
+    .btn-primary, .btn-outline-primary, .btn-outline-success {
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-outline-primary, .btn-outline-success {
+        color: #00d4ff;
+        border-color: #00d4ff;
+        background: rgba(20, 25, 46, 0.8);
+    }
+
+    .btn-outline-primary:hover, .btn-outline-success:hover {
+        background: rgba(0, 212, 255, 0.1);
+        color: #fff;
+        border-color: #00d4ff;
+    }
+
+    /* Comments section */
+    .comments-section {
+        margin-top: 40px;
+    }
+
+    .comments-section h3 {
+        color: #e0e0e0;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    /* Comment form */
+    .form-control {
+        background: rgba(20, 25, 46, 0.8);
+        border: 2px solid rgba(0, 200, 255, 0.2);
+        border-radius: 8px;
+        font-size: 16px;
+        padding: 12px;
+        color: #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background: rgba(20, 25, 46, 0.9);
+        border-color: #00d4ff;
+        color: #e0e0e0;
+        box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.25);
+    }
+
+    /* Comment item */
+    .comment {
+        background: rgba(20, 25, 46, 0.8);
+        border: 1px solid rgba(0, 200, 255, 0.1);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        color: #e0e0e0;
+    }
+
+    .comment strong {
+        color: #00d4ff;
+        font-weight: 600;
+    }
+
+    .comment .ms-5 {
+        margin-left: 2rem !important;
+    }
+
+    .comment .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ff4757 0%, #e74c3c 100%);
+        border: none;
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+    }
+
+    /* Reply form */
+    #reply-form-{{ comment.id }} {
+        margin-top: 15px;
+        padding: 15px;
+        background: rgba(20, 25, 46, 0.9);
+        border: 1px solid rgba(0, 200, 255, 0.1);
+        border-radius: 8px;
+    }
+</style>
+
+<div class="content-detail-container">
+    <!-- 内容头部 -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-primary">{{ content.get_category_display }}</span>
+            <span class="badge bg-secondary ms-2">{{ content.get_type_display }}</span>
+            <span class="badge bg-warning ms-2">
+                {{ content.get_status_display }}
+            </span>
+        </div>
+        {% if user == content.author %}
+            <div class="btn-group">
+                <a href="{% url 'community:content_edit' content.id %}" class="btn btn-sm btn-primary">编辑</a>
+                <a href="{% url 'community:content_delete' content.id %}" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这篇内容吗？')">删除</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 标题和作者信息 -->
+    <h1 class="text-white">{{ content.title }}</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex align-items-center text-white">
+            <span>作者：<a href="{% url 'user:profile' content.author.username %}" class="text-primary">{{ content.author.username }}</a></span>
+            <span class="ms-3">发布于：{{ content.created_at|date:"Y-m-d H:i:s" }}</span>
+            {% if content.updated_at != content.created_at %}
+                <span class="ms-3">更新于：{{ content.updated_at|date:"Y-m-d H:i:s" }}</span>
+            {% endif %}
+        </div>
+        <div class="d-flex align-items-center text-white">
+            <span class="me-3"><i class="bi bi-eye"></i> {{ content.views }} 阅读</span>
+            <span class="me-3"><i class="bi bi-heart"></i> {{ content.like_count }} 点赞</span>
+            <span class="me-3"><i class="bi bi-bookmark"></i> {{ content.collect_count }} 收藏</span>
+            <span><i class="bi bi-chat-dots"></i> {{ content.comment_count }} 评论</span>
+        </div>
+    </div>
+
+    <!-- 标签 -->
+    {% if content.tags %}
+        <div class="mb-4">
+            {% for tag in content.tags.split|slice:':10' %}
+                <span class="badge bg-secondary me-1">#{{ tag }}</span>
+            {% endfor %}
+            {% if content.tags.split|length > 10 %}
+                <span class="badge bg-secondary">+{{ content.tags.split|length|add:-10 }}</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- 内容正文 -->
+    <div class="content-body mb-5">
+        {{ content.content|safe }}
+    </div>
+
+    <!-- 互动按钮 -->
+    <div class="d-flex justify-content-start mb-5">
+        {% if user.is_authenticated %}
+            <!-- 点赞按钮 -->
+            <form action="{% url 'community:content_like' content.id %}" method="post" class="me-3">
+                {% csrf_token %}
+                {% if is_liked %}
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        <i class="bi bi-heart-fill"></i> 已点赞
+                    </button>
+                {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-heart"></i> 点赞
+                    </button>
+                {% endif %}
+            </form>
+
+            <!-- 收藏按钮 -->
+            <form action="{% url 'community:content_collect' content.id %}" method="post">
+                {% csrf_token %}
+                {% if is_collected %}
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="bi bi-bookmark-fill"></i> 已收藏
+                    </button>
+                {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-bookmark"></i> 收藏
+                    </button>
+                {% endif %}
+            </form>
+        {% else %}
+            <a href="{% url 'user:login' %}" class="btn btn-sm btn-outline-primary me-3">
+                <i class="bi bi-heart"></i> 点赞
+            </a>
+            <a href="{% url 'user:login' %}" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-bookmark"></i> 收藏
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- 评论区 -->
+    <div class="comments-section mb-5">
+        <h3>评论区 ({{ content.comments.count }})</h3>
+        {% if user.is_authenticated %}
+            <form action="{% url 'community:content_comment' content.id %}" method="post" class="mb-4">
+                {% csrf_token %}
+                <div class="form-group">
+                    <textarea class="form-control" name="content" rows="3" placeholder="写下你的评论..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary mt-2">发布评论</button>
+            </form>
+        {% else %}
+            <p>请先 <a href="{% url 'user:login' %}">登录</a> 后再发表评论。</p>
+        {% endif %}
+
+        <!-- 评论列表 -->
+        {% for comment in comments %}
+            {% if comment.parent is None %}
+                <div class="comment mb-3 p-3 border rounded">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center">
+                                <a href="{% url 'community:user_content_list' comment.author.username %}" class="text-decoration-none">
+                                    <img src="{{ comment.author.avatar.url|default:'/media/avatars/default.svg' }}" alt="{{ comment.author.username }}" class="avatar-img me-2" width="30" height="30" style="border-radius: 50%; object-fit: cover;">
+                                </a>
+                                <strong>{{ comment.author.username }}</strong>
+                                <span class="ms-3">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+                            </div>
+                        {% if user == comment.author %}<!-- 评论删除按钮 -->
+                            <form action="{% url 'community:content_comment_delete' comment.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这条评论吗？')">删除</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    <p>{{ comment.content }}</p>
+                    <!-- 回复评论按钮 -->
+                    {% if user.is_authenticated %}
+                        <div class="mt-2">
+                            <a href="#" class="btn btn-sm btn-outline-primary" onclick="showReplyForm({{ comment.id }})">回复</a>
+                        </div>
+                        <!-- 回复表单 (默认隐藏) -->
+                        <div id="reply-form-{{ comment.id }}" class="mt-3" style="display: none;">
+                            <form action="{% url 'community:content_comment' content.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="parent" value="{{ comment.id }}">
+                                <div class="form-group">
+                                    <textarea class="form-control" name="content" rows="2" placeholder="写下你的回复..."></textarea>
+                                </div>
+                                <div class="form-actions mt-2">
+                                    <button type="submit" class="btn btn-sm btn-primary">发布回复</button>
+                                    <button type="button" class="btn btn-sm btn-secondary" onclick="hideReplyForm({{ comment.id }})">取消</button>
+                                </div>
+                            </form>
+                        </div>
+                    {% endif %}
+                    <!-- 子评论 -->
+                    {% for child_comment in comment.children.all %}
+                        <div class="comment ms-5 mt-2 p-2 border rounded" style="background: rgba(15, 20, 41, 0.9);">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <div class="d-flex align-items-center">
+                                    <a href="{% url 'community:user_content_list' child_comment.author.username %}" class="text-decoration-none">
+                                        <img src="{{ child_comment.author.avatar.url|default:'/media/avatars/default.svg' }}" alt="{{ child_comment.author.username }}" class="avatar-img me-2" width="25" height="25" style="border-radius: 50%; object-fit: cover;">
+                                    </a>
+                                    <strong>{{ child_comment.author.username }}</strong>
+                                    <span class="ms-2">{{ child_comment.created_at|date:"Y-m-d H:i" }}</span>
+                                </div>
+                                {% if user == child_comment.author %}<!-- 回复删除按钮 -->
+                                    <form action="{% url 'community:content_comment_delete' child_comment.id %}" method="post">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这条回复吗？')">删除</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            <p class="mb-0">{{ child_comment.content }}</p>
+                            <!-- 回复子评论按钮 -->
+                            {% if user.is_authenticated %}
+                                <div class="mt-1">
+                                    <a href="#" class="btn btn-sm btn-outline-primary" onclick="showReplyForm({{ child_comment.id }})">回复</a>
+                                </div>
+                                <!-- 回复子评论表单 (默认隐藏) -->
+                                <div id="reply-form-{{ child_comment.id }}" class="mt-2" style="display: none;">
+                                    <form action="{% url 'community:content_comment' content.id %}" method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="parent" value="{{ child_comment.id }}">
+                                        <div class="form-group">
+                                            <textarea class="form-control" name="content" rows="2" placeholder="写下你的回复..."></textarea>
+                                        </div>
+                                        <div class="form-actions mt-2">
+                                            <button type="submit" class="btn btn-sm btn-primary">发布回复</button>
+                                            <button type="button" class="btn btn-sm btn-secondary" onclick="hideReplyForm({{ child_comment.id }})">取消</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% empty %}
+            <p>暂无评论</p>
+        {% endfor %}
+
+        <!-- 回复表单的JavaScript -->
+        <script>
+            function showReplyForm(commentId) {
+                document.getElementById('reply-form-' + commentId).style.display = 'block';
+            }
+
+            function hideReplyForm(commentId) {
+                document.getElementById('reply-form-' + commentId).style.display = 'none';
+            }
+        </script>
+    </div>
+</div>
+{% endblock %}

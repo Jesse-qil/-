@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ viewed_user.username }}的发布内容 - Core System{% endblock %}
+
+{% block content %}
+<h1>{{ viewed_user.username }}的发布内容</h1>
+
+<!-- 用户信息 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex align-items-center">
+            {% if viewed_user.avatar %}
+                <img src="{{ viewed_user.avatar.url }}" alt="{{ viewed_user.username }}" class="avatar-img me-3" width="80" height="80" style="border-radius: 50%; object-fit: cover;">
+            {% else %}
+                <img src="/media/avatars/default.svg" alt="默认头像" class="avatar-img me-3" width="80" height="80" style="border-radius: 50%; object-fit: cover;">
+            {% endif %}
+            <div>
+                <h5 class="card-title">{{ viewed_user.username }}</h5>
+                <p class="card-text">{{ viewed_user.bio|default:"暂无简介" }}</p>
+                <div class="d-flex gap-3">
+                    <small>关注: {{ viewed_user.following.count }}</small>
+                    <small>粉丝: {{ viewed_user.followers.count }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 内容列表 -->
+<div class="row">
+    {% for content in contents %}
+        <div class="col-md-4 mb-3">
+            <a href="{% url 'community:content_detail' content.id %}" class="text-decoration-none">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary">{{ content.get_category_display }}</span>
+                            <small class="text-muted">{{ content.get_type_display }}</small>
+                        </div>
+                        <h5 class="card-title">{{ content.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            {{ content.created_at|date:"Y-m-d H:i" }}
+                        </h6>
+                        <p class="card-text">{{ content.content|striptags|slice:':100' }}{% if content.content|striptags|length > 100 %}...{% endif %}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="tags">
+                                {% if content.tags %}
+                                    {% for tag in content.tags.split|slice:':3' %}
+                                        <span class="badge bg-secondary">#{{ tag }}</span>
+                                    {% endfor %}
+                                    {% if content.tags.split|length > 3 %}
+                                        <span class="badge bg-secondary">+{{ content.tags.split|length|add:-3 }}</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                            <div class="interaction">
+                                <small>{{ content.views }} 阅读</small>
+                                <small class="ms-2">{{ content.likes_count }} 点赞</small>
+                                <small class="ms-2">{{ content.comments_count }} 评论</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                该用户暂无发布内容
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- 分页 -->
+<div class="d-flex justify-content-center">
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+            <li class="page-item active"><a class="page-link" href="#">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</a></li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}

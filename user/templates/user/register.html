@@ -1,0 +1,394 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}注册 - Qi System{% endblock %}
+
+{% block content %}
+<style>
+    /* 注册容器 */
+    .register-container {
+        max-width: 500px;
+        margin: 50px auto;
+        padding: 40px;
+        background: rgba(15, 20, 41, 0.8);
+        border: 1px solid rgba(0, 200, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .register-container h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #e0e0e0;
+        font-weight: 500;
+    }
+
+    .form-control {
+        background: rgba(20, 25, 46, 0.8);
+        border: 2px solid rgba(0, 200, 255, 0.2);
+        border-radius: 8px;
+        font-size: 16px;
+        padding: 12px;
+        color: #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background: rgba(20, 25, 46, 0.9);
+        border-color: #00d4ff;
+        color: #e0e0e0;
+        box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.25);
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .links {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .links a {
+        color: #00d4ff;
+        text-decoration: none;
+    }
+
+    .links a:hover {
+        text-decoration: underline;
+        text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+    }
+
+    .messages {
+        margin-bottom: 20px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .messages.success {
+        background-color: rgba(40, 167, 69, 0.2);
+        border: 1px solid rgba(40, 167, 69, 0.4);
+        color: #28a745;
+    }
+
+    .messages.error {
+        background-color: rgba(220, 53, 69, 0.2);
+        border: 1px solid rgba(220, 53, 69, 0.4);
+        color: #dc3545;
+    }
+
+    .messages.warning {
+        background-color: rgba(255, 193, 7, 0.2);
+        border: 1px solid rgba(255, 193, 7, 0.4);
+        color: #ffc107;
+    }
+
+    .messages.info {
+        background-color: rgba(23, 162, 184, 0.2);
+        border: 1px solid rgba(23, 162, 184, 0.4);
+        color: #17a2b8;
+    }
+
+    /* 按钮样式 */
+    .btn {
+        padding: 12px 24px;
+        font-size: 14px;
+        font-weight: 500;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    /* 蓝色按钮（初始状态） */
+    .btn-primary {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    /* 灰色按钮（点击后状态） */
+    .btn-secondary {
+        background: rgba(100, 116, 139, 0.8);
+        color: white;
+        cursor: not-allowed;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(100, 116, 139, 1);
+        transform: none;
+        box-shadow: none;
+    }
+</style>
+
+<div class="register-container">
+    <h2>注册新账号</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_username">用户名</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <small style="color: #dc3545;">{{ form.username.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_email">邮箱</label>
+            <div class="input-group">
+                {{ form.email }}
+                <button type="button" id="send-code-btn" class="btn btn-primary">发送验证码</button>
+            </div>
+            <small id="email-error" style="color: #dc3545; display: none;"></small>
+            {% if form.email.errors %}
+                <small style="color: #dc3545;">{{ form.email.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="verification_code">验证码</label>
+            <input type="text" name="verification_code" id="verification_code" class="form-control" placeholder="请输入验证码">
+        </div>
+
+        <div class="form-group">
+            <label for="id_phone">手机号</label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+                <small style="color: #dc3545;">{{ form.phone.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_password1">密码</label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <small style="color: #dc3545;">{{ form.password1.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_password2">确认密码</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <small style="color: #dc3545;">{{ form.password2.errors.0 }}</small>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-register">注册</button>
+    </form>
+
+    <div class="links">
+        <a href="{% url 'user:login' %}">已有账号？登录</a>
+    </div>
+</div>
+
+<!-- 验证码发送提示消息 -->
+<div id="verificationMessage" style="position: fixed; top: 20px; right: 20px; padding: 15px 20px; border-radius: 8px; color: white; font-size: 16px; font-weight: 600; z-index: 10000; opacity: 0; transition: opacity 0.5s ease-in-out;"></div>
+
+<script>
+    // 等待DOM加载完成后再执行代码
+    document.addEventListener('DOMContentLoaded', function() {
+        // 获取DOM元素
+        const sendCodeBtn = document.getElementById('send-code-btn');
+        const emailInput = document.getElementById('id_email');
+        const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        const emailError = document.getElementById('email-error');
+        
+        // 邮箱验证函数
+        function validateEmail(email) {
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            return emailRegex.test(email);
+        }
+        
+        // 只有当所有必要元素都存在时才添加事件监听
+        if (sendCodeBtn && emailInput && csrfToken) {
+            // 发送验证码按钮点击事件
+            sendCodeBtn.addEventListener('click', (e) => {
+                e.preventDefault(); // 阻止默认跳转行为
+                
+                const email = emailInput.value.trim();
+                
+                // 清除之前的错误提示
+                emailError.style.display = 'none';
+                
+                // 验证邮箱
+                if (!email) {
+                    emailError.textContent = '请输入邮箱地址';
+                    emailError.style.display = 'block';
+                    return;
+                }
+                
+                if (!validateEmail(email)) {
+                    emailError.textContent = '请输入有效的邮箱地址';
+                    emailError.style.display = 'block';
+                    return;
+                }
+                
+                // 禁用按钮并显示"发送中..."
+                sendCodeBtn.disabled = true;
+                sendCodeBtn.classList.remove('btn-primary');
+                sendCodeBtn.classList.add('btn-secondary');
+                sendCodeBtn.textContent = '发送中...';
+                
+                // 发送验证码请求
+                fetch('{% url 'user:send_verification_code' %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRFToken': csrfToken.value
+                    },
+                    body: `email=${encodeURIComponent(email)}`
+                })
+                .then(response => {
+                    // 确保服务器返回了JSON
+                    if (!response.ok) {
+                        return response.text().then(text => {
+                            console.error('服务器响应错误:', text);
+                            throw new Error('网络请求失败，请稍后重试');
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('服务器响应:', data);
+                    if (data.success) {
+                        // 使用消息提示框显示成功信息
+                        const messageDiv = document.getElementById('verificationMessage');
+                        messageDiv.textContent = '验证码发送成功，已发送至您的邮箱';
+                        messageDiv.style.background = 'rgba(40, 167, 69, 0.9)';
+                        messageDiv.style.opacity = '1';
+                        
+                        // 3秒后自动消失
+                        setTimeout(() => {
+                            messageDiv.style.opacity = '0';
+                        }, 3000);
+                        
+                        // 开始倒计时
+                        let countdown = 60;
+                        sendCodeBtn.textContent = `重新发送(${countdown}s)`;
+                        
+                        const timer = setInterval(() => {
+                            countdown--;
+                            sendCodeBtn.textContent = `重新发送(${countdown}s)`;
+                            
+                            if (countdown <= 0) {
+                                clearInterval(timer);
+                                // 恢复按钮状态
+                                sendCodeBtn.disabled = false;
+                                sendCodeBtn.classList.remove('btn-secondary');
+                                sendCodeBtn.classList.add('btn-primary');
+                                sendCodeBtn.textContent = '发送验证码';
+                            }
+                        }, 1000);
+                    } else {
+                        const errorMessage = data.error || '验证码发送失败';
+                        // 使用消息提示框显示错误信息
+                        const messageDiv = document.getElementById('verificationMessage');
+                        messageDiv.textContent = errorMessage;
+                        messageDiv.style.background = 'rgba(220, 53, 69, 0.9)';
+                        messageDiv.style.opacity = '1';
+                        
+                        // 3秒后自动消失
+                        setTimeout(() => {
+                            messageDiv.style.opacity = '0';
+                        }, 3000);
+                        
+                        // 恢复按钮状态
+                        sendCodeBtn.disabled = false;
+                        sendCodeBtn.classList.remove('btn-secondary');
+                        sendCodeBtn.classList.add('btn-primary');
+                        sendCodeBtn.textContent = '发送验证码';
+                    }
+                })
+                .catch(error => {
+                    console.error('发送验证码失败:', error);
+                    // 使用消息提示框显示错误信息
+                    const messageDiv = document.getElementById('verificationMessage');
+                    messageDiv.textContent = '验证码发送失败: ' + error.message;
+                    messageDiv.style.background = 'rgba(220, 53, 69, 0.9)';
+                    messageDiv.style.opacity = '1';
+                    
+                    // 3秒后自动消失
+                    setTimeout(() => {
+                        messageDiv.style.opacity = '0';
+                    }, 3000);
+                    
+                    // 恢复按钮状态
+                    sendCodeBtn.disabled = false;
+                    sendCodeBtn.classList.remove('btn-secondary');
+                    sendCodeBtn.classList.add('btn-primary');
+                    sendCodeBtn.textContent = '发送验证码';
+                });
+            });
+        }
+        
+        // 密码输入框错误信息自动清除
+        const password1Input = document.getElementById('id_password1');
+        const password1Error = document.querySelector('[for="id_password1"] + .form-control + small');
+        const password2Input = document.getElementById('id_password2');
+        const password2Error = document.querySelector('[for="id_password2"] + .form-control + small');
+        
+        // 为密码输入框添加input事件监听
+        if (password1Input && password1Error) {
+            password1Input.addEventListener('input', () => {
+                password1Error.style.display = 'none';
+            });
+        }
+        
+        if (password2Input && password2Error) {
+            password2Input.addEventListener('input', () => {
+                password2Error.style.display = 'none';
+            });
+        }
+    });
+</script>
+{% endblock %}

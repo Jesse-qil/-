@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="h3 mb-4">资源审核</h1>
+    
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>标题</th>
+                    <th>上传者</th>
+                    <th>分类</th>
+                    <th>所需积分</th>
+                    <th>上传时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resource in resources %}
+                    <tr>
+                        <td>{{ resource.id }}</td>
+                        <td>{{ resource.title }}</td>
+                        <td>{{ resource.uploader.username }}</td>
+                        <td>{{ resource.get_category_display }}</td>
+                        <td>{{ resource.required_integral }}</td>
+                        <td>{{ resource.upload_time|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'resource:resource_approve' resource.id %}" class="btn btn-sm btn-success me-1">通过</a>
+                            <a href="{% url 'resource:resource_reject' resource.id %}" class="btn btn-sm btn-danger">拒绝</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">暂无待审核资源</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

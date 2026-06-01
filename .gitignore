@@ -1,0 +1,42 @@
+# Django
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.log
+
+# 数据库
+*.sqlite3
+*.sqlite
+db.sqlite3
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 媒体文件（用户上传的内容）
+media/
+
+# 静态文件收集目录
+staticfiles/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# node_modules（如果有）
+node_modules/

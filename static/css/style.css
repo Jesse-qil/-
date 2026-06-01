@@ -1,0 +1,438 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    color: #e0e0e0;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/* Main Content */
+.main-content {
+    min-height: calc(100vh - 120px);
+    padding: 20px;
+}
+
+/* 导航栏 */
+.navbar {
+    background: linear-gradient(135deg, #0f1429 0%, #1a1f3a 100%);
+    border-bottom: 1px solid rgba(0, 200, 255, 0.2);
+    padding: 15px 20px;
+    box-shadow: 0 2px 20px rgba(0, 200, 255, 0.1);
+}
+
+.navbar .logo {
+    font-size: 24px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.navbar .user-info {
+    display: flex;
+    align-items: center;
+}
+
+.navbar .user-info span {
+    margin-right: 15px;
+    color: #00d4ff;
+}
+
+.nav-link {
+    color: #e0e0e0 !important;
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    color: #00d4ff !important;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+
+/* 页面容器 */
+.container-fluid {
+    padding: 20px;
+}
+
+/* 主内容区 */
+.main-content {
+    background: rgba(15, 20, 41, 0.8);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    border-radius: 16px;
+    padding: 30px;
+    box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+/* 自定义按钮样式 */
+.btn-primary {
+    background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0099ff 0%, #00d4ff 100%);
+    box-shadow: 0 6px 20px rgba(0, 212, 255, 0.5);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: rgba(20, 25, 46, 0.8);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    color: #e0e0e0;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.1);
+}
+
+.btn-secondary:hover {
+    background: rgba(20, 25, 46, 0.9);
+    border-color: #00d4ff;
+    color: #00d4ff;
+    box-shadow: 0 6px 20px rgba(0, 212, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-outline-light {
+    border: 2px solid rgba(0, 212, 255, 0.3);
+    color: #00d4ff;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background: rgba(0, 212, 255, 0.1);
+    border-color: #00d4ff;
+    color: #00d4ff;
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+}
+
+/* 卡片样式 */
+.card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+.card-header {
+    background: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--accent-color);
+    font-weight: 600;
+}
+
+.card-body {
+    color: #e0e0e0;
+}
+
+/* 表单样式 */
+.form-control {
+    background: rgba(20, 25, 46, 0.8);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    color: #e0e0e0;
+    border-radius: 8px;
+}
+
+.form-control:focus {
+    background: rgba(20, 25, 46, 0.9);
+    border-color: #00d4ff;
+    color: #e0e0e0;
+    box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.25);
+}
+
+/* 占位符样式 */
+::placeholder {
+    color: #e0e0e0 !important;
+    opacity: 1 !important;
+}
+
+:-ms-input-placeholder {
+    color: #e0e0e0 !important;
+}
+
+::-ms-input-placeholder {
+    color: #e0e0e0 !important;
+}
+
+/* 标题样式 */
+h1, h2, h3, h4, h5, h6 {
+    background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+
+/* 链接样式 */
+a {
+    color: #00d4ff;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: #0099ff;
+    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+
+/* 分页样式 */
+.pagination .page-link {
+    background: rgba(20, 25, 46, 0.8);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    color: #e0e0e0;
+    border-radius: 8px;
+    margin: 0 2px;
+}
+
+.pagination .page-link:hover {
+    background: rgba(20, 25, 46, 0.9);
+    border-color: #00d4ff;
+    color: #00d4ff;
+    box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+    border-color: #00d4ff;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+}
+
+/* 下拉菜单样式 */
+.dropdown-menu {
+    background: rgba(15, 20, 41, 0.95);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    border-radius: 12px;
+}
+
+.dropdown-item {
+    color: #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(0, 212, 255, 0.1);
+    color: #00d4ff;
+}
+
+/* 提示框样式 */
+.alert {
+    background: rgba(15, 20, 41, 0.9);
+    border: 1px solid rgba(0, 200, 255, 0.2);
+    color: #e0e0e0;
+    border-radius: 12px;
+}
+
+.alert-info {
+    border-left: 4px solid #00d4ff;
+}
+
+.alert-danger {
+    border-left: 4px solid #ff6b6b;
+}
+
+.alert-success {
+    border-left: 4px solid #4ade80;
+}
+
+.alert-warning {
+    border-left: 4px solid #fbbf24;
+}
+
+/* 关闭按钮样式 */
+.btn-close {
+    filter: invert(1);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .main-content {
+        padding: 20px;
+    }
+
+    .navbar {
+        padding: 10px 15px;
+    }
+
+    .navbar .logo {
+        font-size: 20px;
+    }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 日夜模式变量 */
+:root {
+    /* 夜间模式 */
+    --bg-primary: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+    --bg-secondary: rgba(15, 20, 41, 0.8);
+    --bg-tertiary: rgba(20, 25, 46, 0.8);
+    --text-color: #e0e0e0;
+    --border-color: rgba(0, 200, 255, 0.2);
+    --accent-color: #00d4ff;
+    --shadow-color: rgba(0, 200, 255, 0.1);
+    --navbar-bg: rgba(15, 20, 41, 0.95);
+}
+
+/* 白天模式 */
+body.day {
+    --bg-primary: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+    --bg-secondary: rgba(255, 255, 255, 0.9);
+    --bg-tertiary: rgba(255, 255, 255, 0.8);
+    --text-color: #333333;
+    --border-color: rgba(0, 0, 0, 0.1);
+    --accent-color: #007bff;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --navbar-bg: rgba(255, 255, 255, 0.95);
+}
+
+/* 更新所有使用固定颜色的样式 */
+body {
+    background: var(--bg-primary);
+    color: var(--text-color);
+}
+
+/* 内容区域样式 */
+#home-content, .content-section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px var(--shadow-color);
+}
+
+/* 统计卡片容器 */
+.stats-cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.stats-cards .card {
+    flex: 1;
+    min-width: 200px;
+    padding: 15px;
+    text-align: center;
+}
+
+.card-title {
+    color: var(--text-color);
+    margin-bottom: 5px;
+}
+
+.card-value {
+     color: var(--accent-color);
+     font-size: 24px;
+     font-weight: bold;
+ }
+
+.navbar {
+    background: rgba(15, 20, 41, 0.95);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.main-content {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 8px 32px var(--shadow-color);
+}
+
+/* 导航栏白天模式 */
+body.day .navbar {
+    background: var(--navbar-bg);
+}
+
+/* 白天模式下的导航栏文字和按钮颜色 */
+body.day .navbar-brand,
+body.day .nav-link {
+    color: #333333 !important;
+}
+
+body.day .btn-outline-light {
+    color: #333333;
+    border-color: #333333;
+}
+
+/* 白天模式下的汉堡按钮颜色 */
+body.day .navbar-toggler-icon {
+    filter: invert(0);
+}
+
+body.day .btn-outline-light:hover {
+    color: #ffffff;
+    background-color: #333333;
+}
+
+/* 调整其他元素在白天模式下的样式 */
+body.day .alert {
+    color: #333333;
+}
+
+body.day .form-control {
+    color: #333333;
+    background-color: #ffffff;
+}
+
+body.day .card {
+    background-color: var(--bg-secondary);
+}
+
+/* 日夜模式切换按钮 */
+.theme-toggle-btn {
+    background: linear-gradient(135deg, var(--accent-color) 0%, #0099ff 100%);
+    border: none;
+    width: 50px;
+    height: 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    margin-left: 15px;
+}
+
+.theme-toggle-btn::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.theme-toggle-btn.day::after {
+    left: calc(100% - 22px);
+}
+
+.main-content {
+    animation: fadeIn 0.6s ease;
+}

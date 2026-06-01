@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}搜索结果 - {% endblock %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- 搜索筛选栏 -->
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">搜索筛选</h5>
+                </div>
+                <div class="card-body">
+                    <form method="GET" action="{% url 'search:search_results' %}">
+                        <input type="hidden" name="q" value="{{ query }}">
+                        
+                        <!-- 搜索类型 -->
+                        <div class="mb-4">
+                            <h6>搜索类型</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="type-all" value="all" {% if search_type == 'all' %}checked{% endif %}>
+                                <label class="form-check-label" for="type-all">
+                                    全部
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="type-content" value="content" {% if search_type == 'content' %}checked{% endif %}>
+                                <label class="form-check-label" for="type-content">
+                                    内容
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="type-user" value="user" {% if search_type == 'user' %}checked{% endif %}>
+                                <label class="form-check-label" for="type-user">
+                                    用户
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="type" id="type-resource" value="resource" {% if search_type == 'resource' %}checked{% endif %}>
+                                <label class="form-check-label" for="type-resource">
+                                    资源
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 排序方式 -->
+                        <div class="mb-4">
+                            <h6>排序方式</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sort" id="sort-relevance" value="relevance" {% if sort_by == 'relevance' %}checked{% endif %}>
+                                <label class="form-check-label" for="sort-relevance">
+                                    相关度
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sort" id="sort-publish_time" value="publish_time" {% if sort_by == 'publish_time' %}checked{% endif %}>
+                                <label class="form-check-label" for="sort-publish_time">
+                                    发布时间
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="sort" id="sort-popularity" value="popularity" {% if sort_by == 'popularity' %}checked{% endif %}>
+                                <label class="form-check-label" for="sort-popularity">
+                                    热度
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">应用筛选</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 搜索结果 -->
+        <div class="col-md-9">
+            <div class="mb-4">
+                <h3>搜索结果</h3>
+                <p class="text-muted">共找到 {{ results.total }} 条匹配结果</p>
+            </div>
+
+            <!-- 内容结果 -->
+            {% if results.content %} 
+            <div class="mb-5">
+                <h4 class="border-bottom pb-2 mb-3">内容 ({{ results.content.paginator.count }})</h4>
+                {% for content in results.content %} 
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="{% url 'community:content_detail' content.id %}" class="text-decoration-none">
+                                {{ content.title }}
+                            </a>
+                        </h5>
+                        <p class="card-text">{{ content.content|truncatechars:150 | safe }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">发布于 {{ content.created_at|date:"Y-m-d H:i" }}</small>
+                            <div class="text-muted">
+                                <span class="me-3">点赞: {{ content.likes_count|default:0 }}</span>
+                                <span class="me-3">评论: {{ content.comments.count }}</span>
+                                <span>浏览: {{ content.views|default:0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %} 
+                <!-- 内容分页 -->
+                {% if results.content.has_other_pages %} 
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if results.content.has_previous %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.content.previous_page_number }}" tabindex="-1">Previous</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                        {% endif %} 
+                        {% for i in results.content.paginator.page_range %} 
+                        {% if results.content.number == i %} 
+                        <li class="page-item active">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% endif %} 
+                        {% endfor %} 
+                        {% if results.content.has_next %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.content.next_page_number }}">Next</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                        {% endif %} 
+                    </ul>
+                </nav>
+                {% endif %} 
+            </div>
+            {% endif %} 
+
+            <!-- 用户结果 -->
+            {% if results.user %} 
+            <div class="mb-5">
+                <h4 class="border-bottom pb-2 mb-3">用户 ({{ results.user.paginator.count }})</h4>
+                {% for user in results.user %} 
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            {% if user.avatar %} 
+                            <img src="{{ user.avatar.url }}" alt="{{ user.username }}" class="rounded-circle me-3" style="width: 50px; height: 50px;">
+                            {% else %} 
+                            <div class="rounded-circle bg-primary me-3" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                {{ user.username|first|upper }}
+                            </div>
+                            {% endif %} 
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-0">
+                                    <a href="{% url 'user:profile' user.id %}" class="text-decoration-none">
+                                        {{ user.username }}
+                                    </a>
+                                </h5>
+                                <p class="card-text mb-0 text-muted">{{ user.email }}</p>
+                            </div>
+                            <a href="{% url 'user:profile' user.id %}" class="btn btn-outline-primary btn-sm">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %} 
+                <!-- 用户分页 -->
+                {% if results.user.has_other_pages %} 
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if results.user.has_previous %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.user.previous_page_number }}" tabindex="-1">Previous</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                        {% endif %} 
+                        {% for i in results.user.paginator.page_range %} 
+                        {% if results.user.number == i %} 
+                        <li class="page-item active">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% endif %} 
+                        {% endfor %} 
+                        {% if results.user.has_next %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.user.next_page_number }}">Next</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                        {% endif %} 
+                    </ul>
+                </nav>
+                {% endif %} 
+            </div>
+            {% endif %} 
+
+            <!-- 资源结果 -->
+            {% if results.resource %} 
+            <div class="mb-5">
+                <h4 class="border-bottom pb-2 mb-3">资源 ({{ results.resource.paginator.count }})</h4>
+                {% for resource in results.resource %} 
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="{% url 'resource:resource_detail' resource.id %}" class="text-decoration-none">
+                                {{ resource.title }}
+                            </a>
+                        </h5>
+                        <p class="card-text">{{ resource.description|truncatechars:150 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">发布于 {{ resource.upload_time|date:"Y-m-d H:i" }}</small>
+                            <div class="text-muted">
+                                <span class="me-3">下载: {{ resource.download_count }}</span>
+                                <span>积分: {{ resource.required_integral }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %} 
+                <!-- 资源分页 -->
+                {% if results.resource.has_other_pages %} 
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if results.resource.has_previous %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.resource.previous_page_number }}" tabindex="-1">Previous</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">Previous</a>
+                        </li>
+                        {% endif %} 
+                        {% for i in results.resource.paginator.page_range %} 
+                        {% if results.resource.number == i %} 
+                        <li class="page-item active">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ i }}">{{ i }}</a>
+                        </li>
+                        {% endif %} 
+                        {% endfor %} 
+                        {% if results.resource.has_next %} 
+                        <li class="page-item">
+                            <a class="page-link" href="?q={{ query }}&type={{ search_type }}&sort={{ sort_by }}&page={{ results.resource.next_page_number }}">Next</a>
+                        </li>
+                        {% else %} 
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+                        {% endif %} 
+                    </ul>
+                </nav>
+                {% endif %} 
+            </div>
+            {% endif %} 
+
+            <!-- 无结果提示 -->
+            {% if not results.total %} 
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">没有找到匹配的结果</h5>
+                    <p class="card-text">请尝试调整搜索条件或关键词</p>
+                </div>
+            </div>
+            {% endif %} 
+        </div>
+    </div>
+</div>
+{% endblock %}

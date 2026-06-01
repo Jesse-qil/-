@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">资源列表</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'resource:resource_upload' %}" class="btn btn-primary">上传资源</a>
+        {% endif %}
+    </div>
+    <form class="form-inline mb-4" method="get" action="{% url 'resource:resource_list' %}">
+        <input class="form-control mr-sm-2" type="search" placeholder="搜索资源" aria-label="Search" name="q" value="{{ search_query }}">
+        <select class="form-control mr-sm-2" name="category">
+            <option value="">所有分类</option>
+            {% for category_value, category_name in category_choices %}
+                <option value="{{ category_value }}" {% if selected_category == category_value %}selected{% endif %}>{{ category_name }}</option>
+            {% endfor %}
+        </select>
+        <input class="form-control mr-sm-2" type="number" placeholder="最低积分" name="min_integral" min="0" value="{{ min_integral }}">
+        <input class="form-control mr-sm-2" type="number" placeholder="最高积分" name="max_integral" min="0" value="{{ max_integral }}">
+        <button class="btn btn-outline-success my-2 my-sm-0" type="submit">筛选</button>
+        <a href="{% url 'resource:resource_list' %}" class="btn btn-outline-secondary my-2 my-sm-0 ml-2">重置</a>
+    </form>
+    
+    <div class="row">
+        {% for resource in resources %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ resource.title }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">{{ resource.uploader.username }} • {{ resource.upload_time|date:"Y-m-d" }}</h6>
+                        <p class="card-text">{{ resource.description|truncatewords:20 }}</p>
+                        {% if resource.tags.all %}
+                            <div class="mb-2">
+                                {% for tag in resource.tags.all %}
+                                    <span class="badge bg-primary me-1">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">积分：{{ resource.required_integral }}</span>
+                            <a href="{% url 'resource:resource_detail' resource.id %}" class="btn btn-sm btn-success">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                    暂无可用资源
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- 分页控件 -->
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="资源列表分页">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="First">
+                                <span aria-hidden="true">&laquo;&laquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="Previous">
+                                <span aria-hidden="true">&laquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for i in page_obj.paginator.page_range %}
+                        {% if page_obj.number == i %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ i }}</span>
+                            </li>
+                        {% elif i > page_obj.number|add:'-5' and i < page_obj.number|add:'5' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ i }}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="Next">
+                                <span aria-hidden="true">&raquo;</span>
+                            </a>
+                        </li>
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" aria-label="Last">
+                                <span aria-hidden="true">&raquo;&raquo;</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+{% endblock %}

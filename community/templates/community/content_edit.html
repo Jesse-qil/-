@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .content-edit-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 40px;
+        background: rgba(15, 20, 41, 0.8);
+        border: 1px solid rgba(0, 200, 255, 0.2);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px rgba(0, 200, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .content-edit-container h1 {
+        margin-bottom: 30px;
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 10px;
+        color: #e0e0e0;
+        font-weight: 500;
+        font-size: 16px;
+    }
+
+    .form-control, .markdownx-editor, .markdownx-preview {
+        background: rgba(20, 25, 46, 0.8);
+        border: 2px solid rgba(0, 200, 255, 0.2);
+        border-radius: 8px;
+        font-size: 16px;
+        padding: 12px;
+        color: #e0e0e0;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .markdownx-editor:focus {
+        background: rgba(20, 25, 46, 0.9);
+        border-color: #00d4ff;
+        color: #e0e0e0;
+        box-shadow: 0 0 0 0.25rem rgba(0, 212, 255, 0.25);
+    }
+
+    .markdownx-preview {
+        margin-top: 15px;
+        min-height: 100px;
+        border: 1px solid rgba(0, 200, 255, 0.1);
+        background: rgba(20, 25, 46, 0.5);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-primary, .btn-secondary {
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(50, 60, 90, 0.8);
+        border: none;
+        color: #e0e0e0;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(60, 70, 110, 0.9);
+        color: #fff;
+    }
+</style>
+
+<div class="content-edit-container">
+    <h1>{% if form.instance.pk %}编辑内容{% else %}创建新内容{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="form-text text-muted mt-1">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                    <div class="alert alert-danger mt-2 p-3" role="alert">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">{% if form.instance.pk %}保存修改{% else %}发布内容{% endif %}</button>
+            <a href="{% url 'community:content_list' %}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
