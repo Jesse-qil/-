@@ -40,3 +40,7 @@ Thumbs.db
 
 # node_modules（如果有）
 node_modules/
+
+# 圣诞树项目上传的图片
+圣诞树/uploads/
+圣诞树/.idea/
